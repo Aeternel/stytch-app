@@ -24,6 +24,29 @@ class RacksRepository extends BaseRepository {
       fallback: DemoData.racks,
     );
   }
+
+  Future<RackCollection> createRack({
+    required String name,
+    required String visibility,
+    String description = '',
+  }) async {
+    final response = await dio.post(
+      ApiPaths.racks,
+      data: {
+        'name': name,
+        'description': description,
+        'visibility': visibility,
+      },
+    );
+    return RackCollection.fromJson(asMap(response.data));
+  }
+
+  Future<void> addStitchToRack({
+    required int rackId,
+    required int stitchId,
+  }) async {
+    await dio.post(ApiPaths.rackItems(rackId), data: {'stitch': stitchId});
+  }
 }
 
 @riverpod

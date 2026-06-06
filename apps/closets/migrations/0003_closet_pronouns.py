@@ -1,0 +1,15 @@
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+    dependencies = [
+        ("closets", "0002_initial"),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name="closet",
+            name="pronouns",
+            field=models.CharField(blank=True, max_length=64),
+        ),
+    ]

@@ -7,6 +7,7 @@ class Closet(TimeStampedModel):
     user = models.OneToOneField("accounts.User", on_delete=models.CASCADE, related_name="closet")
     display_name = models.CharField(max_length=100)
     username = models.CharField(max_length=32, unique=True, db_index=True)
+    pronouns = models.CharField(max_length=64, blank=True)
     bio = models.TextField(blank=True)
     avatar_url = models.URLField(blank=True)
     banner_url = models.URLField(blank=True)

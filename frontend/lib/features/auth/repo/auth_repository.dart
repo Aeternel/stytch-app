@@ -45,12 +45,18 @@ class AuthRepository extends BaseRepository {
     required String username,
     required String email,
     required String password,
+    required String pronouns,
   }) {
     return guard(
       request: () async {
         final response = await dio.post(
           ApiPaths.authRegister,
-          data: {'username': username, 'email': email, 'password': password},
+          data: {
+            'username': username,
+            'email': email,
+            'password': password,
+            'pronouns': pronouns,
+          },
         );
         final session = AuthSession.fromJson(asMap(response.data));
         await tokenStore.writeSession(session);

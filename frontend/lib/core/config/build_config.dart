@@ -47,15 +47,24 @@ abstract final class ApiPaths {
   static const authLogin = '/auth/login/';
   static const authLogout = '/auth/logout/';
   static const closetMe = '/closets/me/';
+  static const closetSuggestions = '/closets/suggestions/';
   static const stitches = '/stitches/';
   static const media = '/media/';
   static const mediaUploadIntent = '/media/upload-intent/';
   static const mediaCompleteUpload = '/media/complete-upload/';
   static const feedExplore = '/feed/explore/';
   static const feedFollowing = '/feed/following/';
+  static const patchesEnsure = '/patches/ensure/';
   static const racks = '/racks/';
   static const events = '/events/';
   static const eventsActive = '/events/active/';
   static const eventsUpcoming = '/events/upcoming/';
   static const notifications = '/notifications/';
+
+  static String stitchLike(int stitchId) => '/stitches/$stitchId/like/';
+  static String stitchRack(int stitchId) => '/stitches/$stitchId/rack/';
+  static String stitchDetail(int stitchId) => '/stitches/$stitchId/';
+  static String rackItems(int rackId) => '/racks/$rackId/items/';
+  static String rackItem(int rackId, int stitchId) =>
+      '/racks/$rackId/items/$stitchId/';
 }

@@ -1,4 +1,6 @@
+from django.db import models
 from django.db.models import F
+from django.db.models.functions import Random
 from rest_framework import permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -34,7 +36,7 @@ class ClosetViewSet(BaseModelViewSet):
     def get_permissions(self):
         if self.action in {"me", "follow"}:
             return [permissions.IsAuthenticated()]
-        if self.action in {"list", "retrieve", "stitches", "racks", "badges"}:
+        if self.action in {"list", "retrieve", "stitches", "racks", "badges", "suggestions"}:
             return [permissions.AllowAny()]
         return super().get_permissions()
 
@@ -61,7 +63,12 @@ class ClosetViewSet(BaseModelViewSet):
     @action(detail=True, methods=["get"], url_path="racks")
     def racks(self, request, username=None):
         closet = self.get_object()
-        queryset = Rack.objects.filter(user=closet.user)
+        queryset = Rack.objects.filter(user=closet.user).prefetch_related(
+            "items__stitch__media",
+            "items__stitch__primary_media",
+            "items__stitch__primary_media__upload_intent",
+            "items__stitch__media__upload_intent",
+        )
         if request.user != closet.user:
             queryset = queryset.filter(visibility=Rack.Visibility.PUBLIC)
         page = self.paginate_queryset(queryset)
@@ -79,6 +86,19 @@ class ClosetViewSet(BaseModelViewSet):
 
         serializer = UserBadgeListSerializer(page, many=True, context={"request": request})
         return self.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=["get"], url_path="suggestions")
+    def suggestions(self, request):
+        query = (request.query_params.get("q") or request.query_params.get("search") or "").strip()
+        queryset = Closet.objects.filter(is_private=False).select_related("user")
+        if query:
+            queryset = queryset.filter(
+                models.Q(username__icontains=query)
+                | models.Q(display_name__icontains=query)
+                | models.Q(bio__icontains=query)
+            )
+        queryset = queryset.annotate(_random_order=Random()).order_by("_random_order")[:12]
+        return Response(ClosetListSerializer(queryset, many=True).data)
 
     @action(detail=True, methods=["post", "delete"], url_path="follow")
     def follow(self, request, username=None):

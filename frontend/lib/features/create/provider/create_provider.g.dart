@@ -6,7 +6,7 @@ part of 'create_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$composeControllerHash() => r'58d42c9cb0c62d21ee25772ad2bc5f827669bcb2';
+String _$composeControllerHash() => r'e70e5343f74e6dab982cd447d89a6912952a2f1f';
 
 /// See also [ComposeController].
 @ProviderFor(ComposeController)

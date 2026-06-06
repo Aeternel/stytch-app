@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/stytch_colors.dart';
@@ -14,6 +17,11 @@ import '../provider/create_provider.dart';
 class ComposeScreen extends ConsumerWidget {
   const ComposeScreen({super.key});
 
+  static const _cropAspectRatioX = 4.0;
+  static const _cropAspectRatioY = 5.0;
+  static const _outputWidth = 1080;
+  static const _outputHeight = 1350;
+
   static const _patches = [
     'Clean Fit',
     'Campus Heat',
@@ -22,6 +30,8 @@ class ComposeScreen extends ConsumerWidget {
     'All Black',
     'Date Night',
   ];
+
+  static final _tagController = TextEditingController();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,11 +68,15 @@ class ComposeScreen extends ConsumerWidget {
               _MediaPickerPanel(
                 imagePaths: state.selectedImagePaths,
                 onAddTap: () async {
-                  final images = await picker.pickMultiImage(imageQuality: 92);
+                  final remainingSlots = 4 - state.selectedImagePaths.length;
+                  final images = await picker.pickMultiImage(imageQuality: 96);
                   if (images.isNotEmpty) {
-                    controller.addImages(
-                      images.map((image) => image.path).toList(),
+                    final processedPaths = await _prepareImagesForUpload(
+                      images.take(remainingSlots).toList(),
                     );
+                    if (processedPaths.isNotEmpty) {
+                      controller.addImages(processedPaths);
+                    }
                   }
                 },
                 onRemoveTap: controller.removeImage,
@@ -152,6 +166,46 @@ class ComposeScreen extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _tagController,
+                        onSubmitted: (value) {
+                          final tag = value.trim();
+                          if (tag.isEmpty) {
+                            return;
+                          }
+                          controller.togglePatch(tag);
+                          _tagController.clear();
+                        },
+                        decoration: const InputDecoration(
+                          hintText: 'Create your own tag',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      height: 50,
+                      child: EdgeButton(
+                        label: 'Add',
+                        accent: StytchColors.textBright,
+                        isGhost: true,
+                        onPressed: () {
+                          final tag = _tagController.text.trim();
+                          if (tag.isEmpty) {
+                            return;
+                          }
+                          controller.togglePatch(tag);
+                          _tagController.clear();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -166,6 +220,24 @@ class ComposeScreen extends ConsumerWidget {
                       .toList(),
                 ),
               ),
+              if (state.selectedPatches.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: state.selectedPatches
+                        .where((patch) => !_patches.contains(patch))
+                        .map(
+                          (patch) => _ChoiceChip(
+                            label: patch,
+                            selected: true,
+                            onTap: () => controller.togglePatch(patch),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(18),
                 child: EdgeButton(
@@ -180,6 +252,84 @@ class ComposeScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<List<String>> _prepareImagesForUpload(List<XFile> images) async {
+    final processed = <String>[];
+    for (final image in images) {
+      final croppedFile = await _cropImage(image.path);
+
+      if (croppedFile == null) {
+        continue;
+      }
+
+      final resizedPath = await _resizeToFixedFrame(croppedFile.path);
+      processed.add(resizedPath);
+    }
+
+    return processed;
+  }
+
+  Future<CroppedFile?> _cropImage(String sourcePath) async {
+    try {
+      return await ImageCropper().cropImage(
+        sourcePath: sourcePath,
+        aspectRatio: const CropAspectRatio(
+          ratioX: _cropAspectRatioX,
+          ratioY: _cropAspectRatioY,
+        ),
+        compressFormat: ImageCompressFormat.jpg,
+        compressQuality: 96,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop frame',
+            toolbarColor: Colors.black,
+            toolbarWidgetColor: Colors.white,
+            statusBarLight: false,
+            backgroundColor: Colors.black,
+            activeControlsWidgetColor: StytchColors.gold,
+            cropFrameColor: StytchColors.textBright,
+            cropGridColor: StytchColors.textFaint,
+            lockAspectRatio: true,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(
+            title: 'Crop frame',
+            aspectRatioLockEnabled: true,
+            resetAspectRatioEnabled: false,
+            rotateButtonsHidden: false,
+            rotateClockwiseButtonHidden: false,
+            aspectRatioPickerButtonHidden: true,
+          ),
+        ],
+      );
+    } on MissingPluginException {
+      // The native cropper plugin is not available after a hot restart until
+      // the app is fully rebuilt. Fall back to the original image path so the
+      // compose flow still works in development.
+      return CroppedFile(sourcePath);
+    }
+  }
+
+  Future<String> _resizeToFixedFrame(String sourcePath) async {
+    final bytes = await File(sourcePath).readAsBytes();
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) {
+      throw const FormatException('Could not read selected image.');
+    }
+
+    final resized = img.copyResize(
+      decoded,
+      width: _outputWidth,
+      height: _outputHeight,
+      interpolation: img.Interpolation.average,
+    );
+    final encoded = img.encodeJpg(resized, quality: 94);
+    final outputFile = File(
+      '${Directory.systemTemp.path}/stytch_${DateTime.now().microsecondsSinceEpoch}.jpg',
+    );
+    await outputFile.writeAsBytes(Uint8List.fromList(encoded), flush: true);
+    return outputFile.path;
   }
 }
 

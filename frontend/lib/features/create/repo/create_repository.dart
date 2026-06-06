@@ -1,6 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,11 +12,15 @@ part 'create_repository.g.dart';
 class CreateRepository extends BaseRepository {
   CreateRepository(super.ref);
 
+  static const targetWidth = 1080;
+  static const targetHeight = 1350;
+
   Future<void> createStitch({
     required String caption,
     required String visibility,
     required bool isDailyDrop,
     required List<String> imagePaths,
+    required List<String> patchNames,
   }) {
     return guard<void>(
       request: () async {
@@ -26,6 +28,13 @@ class CreateRepository extends BaseRepository {
         for (final imagePath in imagePaths) {
           final mediaId = await _uploadImage(imagePath);
           mediaIds.add(mediaId);
+        }
+        final patchIds = <int>[];
+        for (final patchName in patchNames) {
+          final patchId = await _ensurePatch(patchName);
+          if (patchId != null) {
+            patchIds.add(patchId);
+          }
         }
         await dio.post(
           ApiPaths.stitches,
@@ -36,11 +45,25 @@ class CreateRepository extends BaseRepository {
             'is_daily_drop': isDailyDrop,
             if (mediaIds.isNotEmpty) 'primary_media': mediaIds.first,
             if (mediaIds.isNotEmpty) 'media_ids': mediaIds,
+            if (patchIds.isNotEmpty) 'patch_ids': patchIds,
           },
         );
       },
       fallback: () {},
     );
+  }
+
+  Future<int?> _ensurePatch(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final response = await dio.post(
+      ApiPaths.patchesEnsure,
+      data: {'name': trimmed, 'patch_type': 'custom'},
+    );
+    final patch = asMap(response.data);
+    return patch['id'] as int?;
   }
 
   Future<int> _uploadImage(String imagePath) async {
@@ -50,7 +73,6 @@ class CreateRepository extends BaseRepository {
         : file.uri.pathSegments.last;
     final contentType = _contentTypeFor(fileName);
     final bytes = await file.readAsBytes();
-    final dimensions = await _readImageDimensions(bytes);
 
     final intentResponse = await dio.post(
       ApiPaths.mediaUploadIntent,
@@ -77,8 +99,8 @@ class CreateRepository extends BaseRepository {
       ApiPaths.mediaCompleteUpload,
       data: {
         'upload_intent_id': intent['id'],
-        'width': dimensions.$1,
-        'height': dimensions.$2,
+        'width': targetWidth,
+        'height': targetHeight,
       },
     );
     final media = asMap(completeResponse.data);
@@ -87,12 +109,6 @@ class CreateRepository extends BaseRepository {
       return mediaId;
     }
     throw const FormatException('Media upload did not return an id.');
-  }
-
-  Future<(int, int)> _readImageDimensions(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    final frame = await codec.getNextFrame();
-    return (frame.image.width, frame.image.height);
   }
 
   String _contentTypeFor(String fileName) {

@@ -114,6 +114,7 @@ abstract final class DemoData {
       id: 1,
       username: 'kshitij',
       displayName: 'Kshitij Moghe',
+      pronouns: 'he/him',
       bio:
           'Building sharp silhouettes, weekly rotations, and loud little culture moments.',
       locationLabel: 'Hyderabad',
@@ -122,6 +123,7 @@ abstract final class DemoData {
       totalDrops: 48,
       totalLikesReceived: 6480,
       totalSavesReceived: 1332,
+      totalViewsReceived: 24550,
       followerCount: 982,
       followingCount: 244,
       topPatches: [
@@ -156,10 +158,28 @@ abstract final class DemoData {
         description: 'Hard references and instant repost energy.',
         visibility: 'private',
         stitchCount: 19,
-        previewCaptions: [
-          'Neon trench cut',
-          'Grey knit with steel accessories',
-          'Monsoon monochrome',
+        items: [
+          RackPreviewItem(
+            id: 11,
+            stitchId: 1,
+            caption: 'Neon trench cut',
+            viewCount: 1840,
+            thumbnailUrl: '',
+          ),
+          RackPreviewItem(
+            id: 12,
+            stitchId: 2,
+            caption: 'Grey knit with steel accessories',
+            viewCount: 1210,
+            thumbnailUrl: '',
+          ),
+          RackPreviewItem(
+            id: 13,
+            stitchId: 3,
+            caption: 'Monsoon monochrome',
+            viewCount: 980,
+            thumbnailUrl: '',
+          ),
         ],
       ),
       RackCollection(
@@ -169,9 +189,21 @@ abstract final class DemoData {
         description: 'Fits to steal when the timing is right.',
         visibility: 'private',
         stitchCount: 11,
-        previewCaptions: [
-          'Library noir layers',
-          'Airport minimal with heavy boots',
+        items: [
+          RackPreviewItem(
+            id: 21,
+            stitchId: 4,
+            caption: 'Library noir layers',
+            viewCount: 760,
+            thumbnailUrl: '',
+          ),
+          RackPreviewItem(
+            id: 22,
+            stitchId: 5,
+            caption: 'Airport minimal with heavy boots',
+            viewCount: 640,
+            thumbnailUrl: '',
+          ),
         ],
       ),
     ];

@@ -19,15 +19,24 @@ class NotificationsScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
       children: [
-        Text(
-          'ALERTS',
-          style: Theme.of(
-            context,
-          ).textTheme.displayMedium?.copyWith(fontSize: 42),
+        Row(
+          children: [
+            IconButton(
+              onPressed: () => AutoTabsRouter.of(context).setActiveIndex(0),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Alerts',
+              style: Theme.of(
+                context,
+              ).textTheme.displaySmall?.copyWith(fontSize: 34),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(
-          'Pull-based, precise, and loud only when it matters.',
+          'Everything worth your attention, nothing extra.',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: StytchColors.textDim),

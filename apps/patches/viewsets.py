@@ -2,6 +2,7 @@ from rest_framework import permissions, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from django.utils.text import slugify
 
 from apps.patches.models import Patch, StitchPatch
 from apps.patches.serializers import (
@@ -40,6 +41,31 @@ class PatchViewSet(BaseModelViewSet):
         serializer.is_valid(raise_exception=True)
         patch = serializer.save(created_by=request.user, is_official=False)
         return Response(PatchDetailSerializer(patch).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["post"], url_path="ensure", permission_classes=[permissions.IsAuthenticated])
+    def ensure(self, request):
+        name = (request.data.get("name") or "").strip()
+        if not name:
+            return Response({"detail": "Name is required."}, status=status.HTTP_400_BAD_REQUEST)
+        slug = slugify(name)[:100]
+        if not slug:
+            return Response({"detail": "Could not generate a valid tag slug."}, status=status.HTTP_400_BAD_REQUEST)
+        patch, created = Patch.objects.get_or_create(
+            slug=slug,
+            defaults={
+                "name": name[:80],
+                "description": request.data.get("description", ""),
+                "patch_type": request.data.get("patch_type", Patch.PatchType.CUSTOM),
+                "color": request.data.get("color", ""),
+                "created_by": request.user,
+                "is_official": False,
+                "is_featured": False,
+            },
+        )
+        if not created and patch.name != name[:80]:
+            patch.name = patch.name or name[:80]
+            patch.save(update_fields=["name", "updated_at"])
+        return Response(PatchDetailSerializer(patch).data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
     @action(detail=True, methods=["get"], url_path="stitches")
     def stitches(self, request, slug=None):

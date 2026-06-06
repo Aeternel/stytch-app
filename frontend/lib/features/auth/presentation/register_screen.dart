@@ -20,6 +20,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _pronounsController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscureText = true;
 
@@ -28,6 +29,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _pronounsController.dispose();
     super.dispose();
   }
 
@@ -41,6 +43,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           username: _usernameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
+          pronouns: _pronounsController.text.trim(),
         );
     final state = ref.read(authControllerProvider);
     if (state.hasError && mounted) {
@@ -128,6 +131,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   validator: (value) => (value == null || value.length < 8)
                       ? 'Minimum 8 characters.'
                       : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _pronounsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Pronouns',
+                    hintText: 'she/her, he/him, they/them, ...',
+                  ),
                 ),
                 const SizedBox(height: 28),
                 EdgeButton(

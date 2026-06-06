@@ -30,12 +30,18 @@ class AuthController extends _$AuthController {
     required String username,
     required String email,
     required String password,
+    required String pronouns,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => ref
           .read(authRepositoryProvider)
-          .register(username: username, email: email, password: password),
+          .register(
+            username: username,
+            email: email,
+            password: password,
+            pronouns: pronouns,
+          ),
     );
   }
 

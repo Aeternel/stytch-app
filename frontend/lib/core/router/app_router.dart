@@ -8,10 +8,14 @@ import '../../features/closet/presentation/closet_screen.dart';
 import '../../features/create/presentation/compose_screen.dart';
 import '../../features/events/presentation/event_details_screen.dart';
 import '../../features/events/presentation/events_screen.dart';
+import '../../features/feed/model/feed_stitch.dart';
 import '../../features/feed/presentation/feed_screen.dart';
+import '../../features/feed/presentation/stitch_detail_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/racks/presentation/rack_details_screen.dart';
 import '../../features/racks/model/rack_collection.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/shell/presentation/shell_screen.dart';
 
 part 'app_router.gr.dart';
@@ -36,6 +40,11 @@ class AppRouter extends RootStackRouter {
       transitionsBuilder: TransitionsBuilders.slideLeftWithFade,
       durationInMilliseconds: 350,
     ),
+    CustomRoute(
+      page: SearchRoute.page,
+      transitionsBuilder: TransitionsBuilders.slideLeftWithFade,
+      durationInMilliseconds: 280,
+    ),
     AutoRoute(
       page: ShellRoute.page,
       children: [
@@ -44,6 +53,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: EventsRoute.page, path: 'runways'),
         AutoRoute(page: NotificationsRoute.page, path: 'alerts'),
         AutoRoute(page: ClosetRoute.page, path: 'closet'),
+        AutoRoute(page: ProfileRoute.page, path: 'profile'),
       ],
     ),
     CustomRoute(
@@ -55,6 +65,11 @@ class AppRouter extends RootStackRouter {
       page: RackDetailsRoute.page,
       transitionsBuilder: TransitionsBuilders.slideBottom,
       durationInMilliseconds: 350,
+    ),
+    CustomRoute(
+      page: StitchDetailRoute.page,
+      transitionsBuilder: TransitionsBuilders.slideLeftWithFade,
+      durationInMilliseconds: 280,
     ),
   ];
 }

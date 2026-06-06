@@ -24,7 +24,12 @@ class RackViewSet(BaseModelViewSet):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False) or not self.request.user.is_authenticated:
             return Rack.objects.none()
-        return Rack.objects.filter(user=self.request.user).prefetch_related("items")
+        return Rack.objects.filter(user=self.request.user).prefetch_related(
+            "items__stitch__media",
+            "items__stitch__primary_media",
+            "items__stitch__primary_media__upload_intent",
+            "items__stitch__media__upload_intent",
+        )
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -46,7 +51,7 @@ class RackViewSet(BaseModelViewSet):
 
                 Stitch.objects.filter(id=item.stitch_id).update(save_count=F("save_count") + 1)
             return Response(RackItemDetailSerializer(item).data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-        queryset = rack.items.select_related("stitch")
+        queryset = rack.items.select_related("stitch").prefetch_related("stitch__media")
         page = self.paginate_queryset(queryset)
         serializer = RackItemListSerializer(page, many=True)
         return self.get_paginated_response(serializer.data)

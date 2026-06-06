@@ -60,6 +60,7 @@ class ComposeController extends _$ComposeController {
             visibility: state.visibility,
             isDailyDrop: state.isDailyDrop,
             imagePaths: state.selectedImagePaths,
+            patchNames: state.selectedPatches,
           );
       state = const StitchDraft(successMessage: 'Drop sent to the thread.');
     } catch (error) {

@@ -144,6 +144,22 @@ class NotificationsRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ProfileScreen]
+class ProfileRoute extends PageRouteInfo<void> {
+  const ProfileRoute({List<PageRouteInfo>? children})
+    : super(ProfileRoute.name, initialChildren: children);
+
+  static const String name = 'ProfileRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProfileScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [RackDetailsScreen]
 class RackDetailsRoute extends PageRouteInfo<RackDetailsRouteArgs> {
   RackDetailsRoute({
@@ -197,6 +213,22 @@ class RegisterRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SearchScreen]
+class SearchRoute extends PageRouteInfo<void> {
+  const SearchRoute({List<PageRouteInfo>? children})
+    : super(SearchRoute.name, initialChildren: children);
+
+  static const String name = 'SearchRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SearchScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [ShellScreen]
 class ShellRoute extends PageRouteInfo<void> {
   const ShellRoute({List<PageRouteInfo>? children})
@@ -226,4 +258,56 @@ class SplashRoute extends PageRouteInfo<void> {
       return const SplashScreen();
     },
   );
+}
+
+/// generated route for
+/// [StitchDetailScreen]
+class StitchDetailRoute extends PageRouteInfo<StitchDetailRouteArgs> {
+  StitchDetailRoute({
+    Key? key,
+    required int stitchId,
+    FeedStitch? initialStitch,
+    List<PageRouteInfo>? children,
+  }) : super(
+         StitchDetailRoute.name,
+         args: StitchDetailRouteArgs(
+           key: key,
+           stitchId: stitchId,
+           initialStitch: initialStitch,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'StitchDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<StitchDetailRouteArgs>();
+      return StitchDetailScreen(
+        key: args.key,
+        stitchId: args.stitchId,
+        initialStitch: args.initialStitch,
+      );
+    },
+  );
+}
+
+class StitchDetailRouteArgs {
+  const StitchDetailRouteArgs({
+    this.key,
+    required this.stitchId,
+    this.initialStitch,
+  });
+
+  final Key? key;
+
+  final int stitchId;
+
+  final FeedStitch? initialStitch;
+
+  @override
+  String toString() {
+    return 'StitchDetailRouteArgs{key: $key, stitchId: $stitchId, initialStitch: $initialStitch}';
+  }
 }

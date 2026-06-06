@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.media_library.models import MediaUploadIntent, StitchMedia
+from apps.media_library.services import build_public_media_url
 
 
 class MediaUploadIntentSerializer(serializers.ModelSerializer):
@@ -22,6 +23,9 @@ class CompleteUploadSerializer(serializers.Serializer):
 
 
 class StitchMediaListSerializer(serializers.ModelSerializer):
+    processed_url = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
+
     class Meta:
         model = StitchMedia
         fields = (
@@ -36,13 +40,46 @@ class StitchMediaListSerializer(serializers.ModelSerializer):
             "moderation_status",
         )
 
+    def get_processed_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.processed_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
+
+    def get_thumbnail_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.thumbnail_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
+
 
 class StitchMediaDetailSerializer(serializers.ModelSerializer):
     upload_intent = MediaUploadIntentSerializer(read_only=True)
+    original_url = serializers.SerializerMethodField()
+    processed_url = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
 
     class Meta:
         model = StitchMedia
         fields = "__all__"
+
+    def get_original_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.original_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
+
+    def get_processed_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.processed_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
+
+    def get_thumbnail_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.thumbnail_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
 
 
 class StitchMediaWriteSerializer(serializers.ModelSerializer):

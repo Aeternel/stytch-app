@@ -34,6 +34,37 @@ class FeedStitch {
   final bool hasLiked;
   final bool hasSaved;
 
+  FeedStitch copyWith({
+    String? caption,
+    ClosetBrief? closet,
+    List<MediaBrief>? media,
+    List<PatchBrief>? patches,
+    EventBrief? eventPreview,
+    int? likeCount,
+    int? saveCount,
+    int? commentCount,
+    int? shareCount,
+    int? viewCount,
+    bool? hasLiked,
+    bool? hasSaved,
+  }) {
+    return FeedStitch(
+      id: id,
+      caption: caption ?? this.caption,
+      closet: closet ?? this.closet,
+      media: media ?? this.media,
+      patches: patches ?? this.patches,
+      eventPreview: eventPreview ?? this.eventPreview,
+      likeCount: likeCount ?? this.likeCount,
+      saveCount: saveCount ?? this.saveCount,
+      commentCount: commentCount ?? this.commentCount,
+      shareCount: shareCount ?? this.shareCount,
+      viewCount: viewCount ?? this.viewCount,
+      hasLiked: hasLiked ?? this.hasLiked,
+      hasSaved: hasSaved ?? this.hasSaved,
+    );
+  }
+
   factory FeedStitch.fromJson(Map<String, dynamic> json) {
     final counts = (json['counts'] as Map<String, dynamic>?) ?? const {};
     final viewerState =

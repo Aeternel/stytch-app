@@ -13,6 +13,7 @@ class ClosetListSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "display_name",
+            "pronouns",
             "bio",
             "avatar_url",
             "location_label",
@@ -44,6 +45,7 @@ class ClosetWriteSerializer(serializers.ModelSerializer):
         model = Closet
         fields = (
             "display_name",
+            "pronouns",
             "bio",
             "avatar_url",
             "banner_url",

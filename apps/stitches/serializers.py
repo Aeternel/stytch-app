@@ -3,6 +3,7 @@ from rest_framework import serializers
 from apps.closets.models import Closet
 from apps.events.models import Event
 from apps.media_library.models import StitchMedia
+from apps.media_library.services import build_public_media_url
 from apps.patches.models import Patch, StitchPatch
 from apps.stitches.models import Comment, DailyDropMarker, ShareEvent, Stitch
 
@@ -20,9 +21,24 @@ class PatchMiniSerializer(serializers.ModelSerializer):
 
 
 class MediaMiniSerializer(serializers.ModelSerializer):
+    processed_url = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
+
     class Meta:
         model = StitchMedia
         fields = ("id", "processed_url", "thumbnail_url", "width", "height", "order_index", "processing_status")
+
+    def get_processed_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.processed_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
+
+    def get_thumbnail_url(self, obj):
+        return build_public_media_url(
+            raw_url=obj.thumbnail_url,
+            object_key=obj.upload_intent.object_key if obj.upload_intent else "",
+        )
 
 
 class EventMiniSerializer(serializers.ModelSerializer):
