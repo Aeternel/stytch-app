@@ -6,10 +6,18 @@ import 'package:flutter/material.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/stytch_colors.dart';
 import '../../../core/widgets/edge_scaffold.dart';
+import '../../search/presentation/search_screen.dart';
 
 @RoutePage()
-class ShellScreen extends StatelessWidget {
+class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
+
+  @override
+  State<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends State<ShellScreen> {
+  bool _searchOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +41,19 @@ class ShellScreen extends StatelessWidget {
         return EdgeScaffold(
           child: Stack(
             children: [
-              Positioned.fill(child: child),
+              Positioned.fill(key: const ValueKey('shell-content'), child: child),
+              if (_searchOpen)
+                Positioned.fill(
+                  key: const ValueKey('shell-search-overlay'),
+                  child: const SearchScreen(),
+                ),
               Positioned(
+                key: const ValueKey('shell-navbar'),
                 left: 12,
                 right: 12,
                 bottom: 10,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.zero,
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                     child: Container(
@@ -52,21 +66,49 @@ class ShellScreen extends StatelessWidget {
                             alpha: 0.14,
                           ),
                         ),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.zero,
                       ),
-                      child: Row(
-                        children: [
-                          for (final item in navItems)
-                            Expanded(
-                              child: _ShellNavItem(
-                                icon: item.icon,
-                                label: item.label,
-                                selected: tabsRouter.activeIndex == item.index,
-                                onTap: () =>
-                                    tabsRouter.setActiveIndex(item.index),
-                              ),
+                      child: Builder(
+                        builder: (context) {
+                          const searchKey = -1;
+                          final entries = [
+                            navItems[0],
+                            (
+                              index: searchKey,
+                              icon: Icons.search_rounded,
+                              label: 'Search',
                             ),
-                        ],
+                            navItems[1],
+                            navItems[2],
+                          ];
+
+                          return Row(
+                            children: [
+                              for (final entry in entries)
+                                Expanded(
+                                  child: _ShellNavItem(
+                                    icon: entry.icon,
+                                    label: entry.label,
+                                    selected: entry.index == searchKey
+                                        ? _searchOpen
+                                        : (!_searchOpen &&
+                                              tabsRouter.activeIndex ==
+                                                  entry.index),
+                                    onTap: () {
+                                      if (entry.index == searchKey) {
+                                        setState(
+                                          () => _searchOpen = !_searchOpen,
+                                        );
+                                      } else {
+                                        setState(() => _searchOpen = false);
+                                        tabsRouter.setActiveIndex(entry.index);
+                                      }
+                                    },
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),

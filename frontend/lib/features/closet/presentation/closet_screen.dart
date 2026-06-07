@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/stytch_colors.dart';
@@ -19,11 +20,16 @@ class ClosetScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
       children: [
-        Text(
-          'Closet',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: StytchColors.textBright,
-            fontWeight: FontWeight.w800,
+        SizedBox(
+          width: double.infinity,
+          child: Text(
+            'Closet',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.michroma(
+              textStyle: Theme.of(context).textTheme.titleLarge,
+              color: StytchColors.textBright,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -71,7 +77,7 @@ class _ClosetCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: StytchColors.black.withValues(alpha: 0.42),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: StytchColors.borderFaint),
         ),
         child: Row(
@@ -81,7 +87,7 @@ class _ClosetCard extends StatelessWidget {
               width: 84,
               height: 108,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.zero,
                 color: StytchColors.panel,
                 border: Border.all(color: StytchColors.borderFaint),
                 image: rack.coverImageUrl.isNotEmpty
@@ -110,11 +116,11 @@ class _ClosetCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           rack.name,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: StytchColors.textBright,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style: GoogleFonts.michroma(
+                            textStyle: Theme.of(context).textTheme.titleLarge,
+                            color: StytchColors.textBright,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       Text(

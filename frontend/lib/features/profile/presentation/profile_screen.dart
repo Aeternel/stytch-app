@@ -1,10 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/stytch_colors.dart';
-import '../../../core/widgets/edge_button.dart';
 import '../../../core/widgets/stitch_grid_tile.dart';
 import '../../auth/provider/auth_controller.dart';
 import '../../closet/provider/closet_provider.dart';
@@ -59,26 +59,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .where((rack) => rack.isPublic)
         .toList();
 
-    return ListView(
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(myClosetProvider);
+        ref.invalidate(myClosetPostsProvider);
+        ref.invalidate(myRacksProvider);
+      },
+      color: StytchColors.textBright,
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
       children: [
         Row(
           children: [
+            const SizedBox(width: 48),
             Expanded(
               child: Text(
-                closet.username,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                'Profile',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.michroma(
+                  textStyle: Theme.of(context).textTheme.titleLarge,
                   color: StytchColors.textBright,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-            ),
-            IconButton(
-              onPressed: () {
-                ref.invalidate(myClosetPostsProvider);
-                ref.invalidate(myRacksProvider);
-              },
-              icon: const Icon(Icons.refresh_rounded),
             ),
             IconButton(
               onPressed: () async {
@@ -91,54 +94,60 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            _ProfileStat(
+              label: 'followers',
+              value: _shortNumber(closet.followerCount),
+            ),
+            const SizedBox(width: 28),
             _ProfileAvatar(
               imageUrl: closet.avatarUrl,
               fallbackLabel: closet.displayName,
             ),
-            const SizedBox(width: 22),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _ProfileStat(label: 'posts', value: '${items.length}'),
-                  _ProfileStat(
-                    label: 'followers',
-                    value: '${closet.followerCount}',
-                  ),
-                  _ProfileStat(
-                    label: 'following',
-                    value: '${closet.followingCount}',
-                  ),
-                ],
-              ),
+            const SizedBox(width: 28),
+            _ProfileStat(
+              label: 'following',
+              value: _shortNumber(closet.followingCount),
             ),
           ],
         ),
         const SizedBox(height: 18),
         Text(
           closet.displayName,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          textAlign: TextAlign.center,
+          style: GoogleFonts.michroma(
+            textStyle: Theme.of(context).textTheme.titleMedium,
             color: StytchColors.textBright,
             fontWeight: FontWeight.w700,
           ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '@${closet.username}',
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: StytchColors.textDim),
         ),
         if (closet.pronouns.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
             closet.pronouns,
+            textAlign: TextAlign.center,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: StytchColors.textDim),
           ),
         ],
         if (closet.bio.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             closet.bio,
+            textAlign: TextAlign.center,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(height: 1.45),
@@ -148,53 +157,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 6),
           Text(
             closet.locationLabel,
+            textAlign: TextAlign.center,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: StytchColors.textDim),
           ),
         ],
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _ProfileActionButton(
-                label: 'Views ${_shortNumber(closet.totalViewsReceived)}',
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ProfileActionButton(
-                label: 'Saves ${_shortNumber(closet.totalSavesReceived)}',
-              ),
-            ),
-          ],
-        ),
-        if (closet.topPatches.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 96,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemBuilder: (context, index) {
-                final patch = closet.topPatches[index];
-                return _PatchHighlight(label: patch.name);
-              },
-              separatorBuilder: (context, index) => const SizedBox(width: 14),
-              itemCount: closet.topPatches.length,
-            ),
-          ),
-        ],
         const SizedBox(height: 18),
-        _GridHeader(
+        _SurfaceTabSelector(
           surface: _surface,
+          postsCount: items.length,
+          collectionsCount: publicRacks.length,
           onSurfaceChanged: (surface) => setState(() => _surface = surface),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 22),
         if (_surface == _ProfileSurface.posts)
           _PostsGrid(items: items)
         else
           _CollectionsGrid(racks: publicRacks),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -208,8 +190,8 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 92,
-      height: 92,
+      width: 110,
+      height: 110,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: StytchColors.borderLight, width: 1.4),
@@ -260,68 +242,17 @@ class _ProfileStat extends StatelessWidget {
   }
 }
 
-class _ProfileActionButton extends StatelessWidget {
-  const _ProfileActionButton({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return EdgeButton(
-      label: label,
-      accent: StytchColors.textBright,
-      isGhost: true,
-      onPressed: () {},
-    );
-  }
-}
-
-class _PatchHighlight extends StatelessWidget {
-  const _PatchHighlight({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 74,
-      child: Column(
-        children: [
-          Container(
-            width: 68,
-            height: 68,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: StytchColors.borderLight),
-            ),
-            child: Center(
-              child: Text(
-                label.isNotEmpty ? label[0].toUpperCase() : '',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: StytchColors.textDim),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GridHeader extends StatelessWidget {
-  const _GridHeader({required this.surface, required this.onSurfaceChanged});
+class _SurfaceTabSelector extends StatelessWidget {
+  const _SurfaceTabSelector({
+    required this.surface,
+    required this.postsCount,
+    required this.collectionsCount,
+    required this.onSurfaceChanged,
+  });
 
   final _ProfileSurface surface;
+  final int postsCount;
+  final int collectionsCount;
   final ValueChanged<_ProfileSurface> onSurfaceChanged;
 
   @override
@@ -329,16 +260,18 @@ class _GridHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _GridTab(
-            icon: Icons.grid_on_rounded,
+          child: _SurfaceTabPill(
+            label: 'Posts',
+            count: postsCount,
             selected: surface == _ProfileSurface.posts,
             onTap: () => onSurfaceChanged(_ProfileSurface.posts),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _GridTab(
-            icon: Icons.collections_bookmark_outlined,
+          child: _SurfaceTabPill(
+            label: 'Collections',
+            count: collectionsCount,
             selected: surface == _ProfileSurface.collections,
             onTap: () => onSurfaceChanged(_ProfileSurface.collections),
           ),
@@ -348,14 +281,16 @@ class _GridHeader extends StatelessWidget {
   }
 }
 
-class _GridTab extends StatelessWidget {
-  const _GridTab({
-    required this.icon,
+class _SurfaceTabPill extends StatelessWidget {
+  const _SurfaceTabPill({
+    required this.label,
+    required this.count,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
+  final String label;
+  final int count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -363,22 +298,55 @@ class _GridTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.zero,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected
-                  ? StytchColors.textBright
-                  : StytchColors.borderFaint,
-              width: 1.5,
-            ),
+          color: selected ? StytchColors.gold : StytchColors.panelElevated,
+          borderRadius: BorderRadius.zero,
+          border: Border.all(
+            color: selected ? StytchColors.gold : StytchColors.borderFaint,
+            width: 1.4,
           ),
         ),
-        child: Icon(
-          icon,
-          color: selected ? StytchColors.textBright : StytchColors.textFaint,
-          size: 24,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: selected ? StytchColors.black : StytchColors.textBright,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (selected)
+              Text(
+                '$count',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: StytchColors.black,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: const BoxDecoration(
+                  color: StytchColors.gold,
+                  borderRadius: BorderRadius.zero,
+                ),
+                child: Text(
+                  '$count',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: StytchColors.black,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

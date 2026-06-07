@@ -27,69 +27,113 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final users = ref.watch(searchUsersProvider(_query));
+    final showUserResults = _query.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: StytchColors.scaffold,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => context.router.maybePop(),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    autofocus: true,
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Search people',
-                      prefixIcon: Icon(Icons.search_rounded),
-                    ),
-                  ),
-                ),
-              ],
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(
+                hintText: 'Search people',
+                prefixIcon: Icon(Icons.search_rounded),
+              ),
             ),
             const SizedBox(height: 18),
+            if (showUserResults) ...[
+              Text(
+                'Results',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: StytchColors.textBright,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              LoadingOrError(
+                value: users,
+                data: () {
+                  final results = users.requireValue;
+                  if (results.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        'No users found yet.',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: StytchColors.textDim),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (final user in results) ...[
+                        _SearchUserTile(user: user),
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 22),
+            ],
             Text(
-              _query.trim().isEmpty ? 'Suggested users' : 'Results',
+              'Discover',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: StytchColors.textBright,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 10),
-            LoadingOrError(
-              value: users,
-              data: () {
-                final results = users.requireValue;
-                if (results.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      'No users found yet.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: StytchColors.textDim,
-                      ),
-                    ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final user in results) ...[
-                      _SearchUserTile(user: user),
-                      const SizedBox(height: 12),
-                    ],
-                  ],
-                );
-              },
+            const SizedBox(height: 4),
+            Text(
+              'Posts from people across STYTCH.',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: StytchColors.textDim),
             ),
+            const SizedBox(height: 14),
+            const _MockDiscoverGrid(),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MockDiscoverGrid extends StatelessWidget {
+  const _MockDiscoverGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    const tileCount = 18;
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: tileCount,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 2,
+        mainAxisSpacing: 2,
+      ),
+      itemBuilder: (context, index) {
+        return Container(
+          decoration: BoxDecoration(
+            color: StytchColors.panelElevated,
+            border: Border.all(color: StytchColors.borderFaint),
+          ),
+          child: Center(
+            child: Icon(
+              Icons.image_outlined,
+              color: StytchColors.textFaint,
+              size: 26,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -105,7 +149,7 @@ class _SearchUserTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: StytchColors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: StytchColors.borderFaint),
       ),
       child: Row(

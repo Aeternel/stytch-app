@@ -20,7 +20,7 @@ class BuildConfig {
       appName: String.fromEnvironment('APP_NAME', defaultValue: 'STYTCH'),
       apiBaseUrl: String.fromEnvironment(
         'API_BASE_URL',
-        defaultValue: 'http://192.168.0.4:8000/api',
+        defaultValue: 'http://192.168.100.237/api',
       ),
       enableMockFallback: bool.fromEnvironment(
         'ENABLE_MOCK_FALLBACK',

@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/stytch_colors.dart';
 import '../model/feed_stitch.dart';
 import '../provider/feed_stitch_controller.dart';
+import 'comments_sheet.dart';
 import 'save_to_closet_sheet.dart';
 
 class StitchCard extends ConsumerStatefulWidget {
@@ -106,6 +107,10 @@ class _StitchCardState extends ConsumerState<StitchCard>
       isScrollControlled: true,
       builder: (_) => SaveToClosetSheet(stitch: widget.stitch),
     );
+  }
+
+  Future<void> _handleCommentTap() async {
+    await showCommentsSheet(context, widget.stitch);
   }
 
   void _openDetail() {
@@ -292,6 +297,7 @@ class _StitchCardState extends ConsumerState<StitchCard>
                   _MetricButton(
                     icon: Icons.chat_bubble_outline,
                     value: stitch.commentCount,
+                    onTap: _handleCommentTap,
                   ),
                   const SizedBox(width: 16),
                   _MetricButton(
