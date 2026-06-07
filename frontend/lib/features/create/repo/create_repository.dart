@@ -49,7 +49,6 @@ class CreateRepository extends BaseRepository {
           },
         );
       },
-      fallback: () {},
     );
   }
 

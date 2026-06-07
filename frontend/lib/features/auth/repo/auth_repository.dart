@@ -29,15 +29,6 @@ class AuthRepository extends BaseRepository {
         await tokenStore.writeSession(session);
         return session;
       },
-      fallback: () async {
-        final session = AuthSession(
-          accessToken: 'demo-access',
-          refreshToken: 'demo-refresh',
-          username: username,
-        );
-        await tokenStore.writeSession(session);
-        return session;
-      },
     );
   }
 
@@ -62,29 +53,17 @@ class AuthRepository extends BaseRepository {
         await tokenStore.writeSession(session);
         return session;
       },
-      fallback: () async {
-        final session = AuthSession(
-          accessToken: 'demo-access',
-          refreshToken: 'demo-refresh',
-          username: username,
-        );
-        await tokenStore.writeSession(session);
-        return session;
-      },
     );
   }
 
   Future<void> logout() async {
-    await guard<void>(
-      request: () async {
-        final session = await tokenStore.readSession();
-        await dio.post(
-          ApiPaths.authLogout,
-          data: {'refresh': session?.refreshToken},
-        );
-      },
-      fallback: () {},
-    );
+    try {
+      final session = await tokenStore.readSession();
+      await dio.post(
+        ApiPaths.authLogout,
+        data: {'refresh': session?.refreshToken},
+      );
+    } catch (_) {}
     await tokenStore.clear();
   }
 }

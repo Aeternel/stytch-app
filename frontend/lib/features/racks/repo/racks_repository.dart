@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/config/build_config.dart';
 import '../../../core/network/base_repository.dart';
-import '../../../core/utils/demo_data.dart';
 import '../model/rack_collection.dart';
 
 part 'racks_repository.g.dart';
@@ -21,7 +20,6 @@ class RacksRepository extends BaseRepository {
             )
             .toList();
       },
-      fallback: DemoData.racks,
     );
   }
 

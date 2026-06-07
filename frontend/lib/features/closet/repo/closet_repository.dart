@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/config/build_config.dart';
 import '../../../core/network/base_repository.dart';
-import '../../../core/utils/demo_data.dart';
 import '../../feed/model/feed_stitch.dart';
 import '../model/closet_profile.dart';
 
@@ -18,7 +17,6 @@ class ClosetRepository extends BaseRepository {
         final response = await dio.get(ApiPaths.closetMe);
         return ClosetProfile.fromJson(asMap(response.data));
       },
-      fallback: DemoData.closet,
     );
   }
 
@@ -30,7 +28,6 @@ class ClosetRepository extends BaseRepository {
             .map((item) => FeedStitch.fromJson(item as Map<String, dynamic>))
             .toList();
       },
-      fallback: DemoData.feed,
     );
   }
 }

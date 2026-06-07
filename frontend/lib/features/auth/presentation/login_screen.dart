@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/app_error.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/stytch_colors.dart';
 import '../../../core/widgets/edge_button.dart';
@@ -44,7 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (state.hasError && mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(state.error.toString())));
+      ).showSnackBar(SnackBar(content: Text(readableError(state.error!))));
     } else if (mounted) {
       context.router.replace(const ShellRoute());
     }

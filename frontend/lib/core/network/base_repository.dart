@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/build_config.dart';
 import 'api_client.dart';
+import 'app_error.dart';
 
 abstract class BaseRepository {
   BaseRepository(this.ref);
@@ -16,15 +17,15 @@ abstract class BaseRepository {
 
   Future<T> guard<T>({
     required Future<T> Function() request,
-    required FutureOr<T> Function() fallback,
+    FutureOr<T> Function()? fallback,
   }) async {
     try {
       return await request();
-    } catch (_) {
-      if (config.enableMockFallback) {
+    } catch (error) {
+      if (config.enableMockFallback && fallback != null) {
         return await fallback();
       }
-      rethrow;
+      throw appErrorFrom(error);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../network/app_error.dart';
 import '../theme/stytch_colors.dart';
 
 class LoadingOrError extends StatelessWidget {
@@ -20,7 +21,7 @@ class LoadingOrError extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            error.toString(),
+            readableError(error),
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: StytchColors.red),

@@ -26,12 +26,17 @@ final apiClientProvider = Provider<Dio>((ref) {
         if (session != null && session.accessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer ${session.accessToken}';
         }
+        if (kDebugMode) {
+          debugPrint(
+            'API request: ${options.method} ${options.uri}',
+          );
+        }
         handler.next(options);
       },
       onError: (error, handler) {
         if (kDebugMode) {
           debugPrint(
-            'API error: ${error.requestOptions.path} ${error.message}',
+            'API error: ${error.requestOptions.method} ${error.requestOptions.uri} ${error.message}',
           );
         }
         handler.next(error);

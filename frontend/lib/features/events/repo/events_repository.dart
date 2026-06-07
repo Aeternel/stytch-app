@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/config/build_config.dart';
 import '../../../core/network/base_repository.dart';
-import '../../../core/utils/demo_data.dart';
 import '../model/runway_event.dart';
 
 part 'events_repository.g.dart';
@@ -19,7 +18,6 @@ class EventsRepository extends BaseRepository {
             .map((item) => RunwayEvent.fromJson(item as Map<String, dynamic>))
             .toList();
       },
-      fallback: DemoData.events,
     );
   }
 
@@ -31,7 +29,6 @@ class EventsRepository extends BaseRepository {
             .map((item) => RunwayEvent.fromJson(item as Map<String, dynamic>))
             .toList();
       },
-      fallback: DemoData.events,
     );
   }
 
@@ -41,8 +38,6 @@ class EventsRepository extends BaseRepository {
         final response = await dio.get('${ApiPaths.events}$slug/');
         return RunwayEvent.fromJson(asMap(response.data));
       },
-      fallback: () =>
-          DemoData.events().firstWhere((event) => event.slug == slug),
     );
   }
 }

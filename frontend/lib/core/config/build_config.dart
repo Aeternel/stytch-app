@@ -24,7 +24,7 @@ class BuildConfig {
       ),
       enableMockFallback: bool.fromEnvironment(
         'ENABLE_MOCK_FALLBACK',
-        defaultValue: true,
+        defaultValue: false,
       ),
       connectTimeoutMs: int.fromEnvironment(
         'CONNECT_TIMEOUT_MS',

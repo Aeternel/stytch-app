@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/config/build_config.dart';
 import '../../../core/network/base_repository.dart';
-import '../../../core/utils/demo_data.dart';
 import '../model/feed_stitch.dart';
 
 part 'feed_repository.g.dart';
@@ -21,7 +20,6 @@ class FeedRepository extends BaseRepository {
             .map((item) => FeedStitch.fromJson(item as Map<String, dynamic>))
             .toList();
       },
-      fallback: DemoData.feed,
     );
   }
 
@@ -33,7 +31,6 @@ class FeedRepository extends BaseRepository {
             .map((item) => FeedStitch.fromJson(item as Map<String, dynamic>))
             .toList();
       },
-      fallback: DemoData.feed,
     );
   }
 
@@ -42,12 +39,6 @@ class FeedRepository extends BaseRepository {
       request: () async {
         final response = await dio.get(ApiPaths.stitchDetail(stitchId));
         return FeedStitch.fromJson(asMap(response.data));
-      },
-      fallback: () async {
-        return DemoData.feed().firstWhere(
-          (item) => item.id == stitchId,
-          orElse: () => DemoData.feed().first,
-        );
       },
     );
   }
